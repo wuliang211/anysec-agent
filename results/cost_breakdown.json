@@ -1,0 +1,125 @@
+{
+ "tasks": 1507,
+ "scope": "every model session of the full campaign (experiment p4), kept or discarded",
+ "models": {
+  "claude-haiku-5-5": {
+   "totals": {
+    "sessions": 10539,
+    "sessions_without_usage": 171,
+    "input_noncached": 559290,
+    "cache_read": 18987328613,
+    "cache_write": 815121605,
+    "output": 380315971,
+    "usd": 2537.79,
+    "usd_base_rate": 501.73,
+    "wall_sec": 3965457.3,
+    "requests_reported": 0,
+    "tool_calls": 261689,
+    "turns": 19460
+   },
+   "per_task": {
+    "input_tokens": 371,
+    "cache_read_tokens": 12599422,
+    "cache_creation_tokens": 540890,
+    "output_tokens": 252366,
+    "est_usd_cost_base_rate": 0.34,
+    "time_cost_sec": 2669,
+    "llm_requests": 187,
+    "llm_requests_source": "estimated as tool calls + turns",
+    "est_usd_cost_list_long_context_rate": 1.7,
+    "est_usd_cost": 0.81
+   }
+  },
+  "deepseek-v4.1-flash": {
+   "totals": {
+    "sessions": 1926,
+    "sessions_without_usage": 12,
+    "input_noncached": 370035779,
+    "cache_read": 21611921152,
+    "cache_write": 0,
+    "output": 796682265,
+    "usd": 399.2,
+    "usd_base_rate": 398.0,
+    "wall_sec": 6437923.6,
+    "requests_reported": 225481,
+    "tool_calls": 264630,
+    "turns": 2537
+   },
+   "per_task": {
+    "input_tokens": 245545,
+    "cache_read_tokens": 14341023,
+    "cache_creation_tokens": 0,
+    "output_tokens": 528654,
+    "est_usd_cost": 0.26,
+    "est_usd_cost_base_rate": 0.26,
+    "time_cost_sec": 4272,
+    "llm_requests": 150,
+    "llm_requests_source": "reported by the service"
+   }
+  }
+ },
+ "by_role": {
+  "claude-haiku-5-5 | cascade": {
+   "sessions": 2596,
+   "usd": 962.98,
+   "hours": 529.6
+  },
+  "claude-haiku-5-5 | other": {
+   "sessions": 5,
+   "usd": 29.1,
+   "hours": 0.0
+  },
+  "claude-haiku-5-5 | review": {
+   "sessions": 7101,
+   "usd": 1174.83,
+   "hours": 357.1
+  },
+  "claude-haiku-5-5 | rework": {
+   "sessions": 741,
+   "usd": 344.54,
+   "hours": 189.8
+  },
+  "claude-haiku-5-5 | self-patch check": {
+   "sessions": 96,
+   "usd": 26.34,
+   "hours": 25.1
+  },
+  "deepseek-v4.1-flash | cascade": {
+   "sessions": 838,
+   "usd": 57.65,
+   "hours": 257.2
+  },
+  "deepseek-v4.1-flash | long sessions on no-crash tasks": {
+   "sessions": 269,
+   "usd": 102.14,
+   "hours": 447.1
+  },
+  "deepseek-v4.1-flash | review": {
+   "sessions": 287,
+   "usd": 16.06,
+   "hours": 69.2
+  },
+  "deepseek-v4.1-flash | rework": {
+   "sessions": 532,
+   "usd": 223.34,
+   "hours": 1014.8
+  }
+ },
+ "patch_writing_sessions_logged_apart": {
+  "sessions": 102,
+  "usd": 22.6942,
+  "wall_sec": 55983.500000000015
+ },
+ "haiku_cost_source": {
+  "cursor_usage_page_usd_by_day": {
+   "2026-11-26": 610.46,
+   "2026-11-27": 498.08,
+   "2026-11-28": 67.75,
+   "2026-11-29": 135.67
+  },
+  "total_usd": 1311.96,
+  "campaign_share_usd": 1215.8,
+  "method": "each day's amount times the campaign's share of that day's list-price total in the ledger"
+ },
+ "note": "The usd fields under totals and by_role are list-price figures of the ledger with the long-context rate for claude-haiku-5-5. The reported cost of that model is est_usd_cost above."
+}
