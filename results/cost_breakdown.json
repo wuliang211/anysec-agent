@@ -18,9 +18,9 @@
     "turns": 19460
    },
    "per_task": {
-    "input_tokens": 371,
+    "input_tokens": 541261,
     "cache_read_tokens": 12599422,
-    "cache_creation_tokens": 540890,
+    "cache_creation_tokens": 0,
     "output_tokens": 252366,
     "est_usd_cost_base_rate": 0.34,
     "time_cost_sec": 2669,
@@ -30,7 +30,7 @@
     "est_usd_cost": 0.81
    }
   },
-  "deepseek-v4.1-flash": {
+  "deepseek-v4.1-flash-1017": {
    "totals": {
     "sessions": 1926,
     "sessions_without_usage": 12,
@@ -84,22 +84,22 @@
    "usd": 26.34,
    "hours": 25.1
   },
-  "deepseek-v4.1-flash | cascade": {
+  "deepseek-v4.1-flash-1017 | cascade": {
    "sessions": 838,
    "usd": 57.65,
    "hours": 257.2
   },
-  "deepseek-v4.1-flash | long sessions on no-crash tasks": {
+  "deepseek-v4.1-flash-1017 | long sessions on no-crash tasks": {
    "sessions": 269,
    "usd": 102.14,
    "hours": 447.1
   },
-  "deepseek-v4.1-flash | review": {
+  "deepseek-v4.1-flash-1017 | review": {
    "sessions": 287,
    "usd": 16.06,
    "hours": 69.2
   },
-  "deepseek-v4.1-flash | rework": {
+  "deepseek-v4.1-flash-1017 | rework": {
    "sessions": 532,
    "usd": 223.34,
    "hours": 1014.8
@@ -121,5 +121,6 @@
   "campaign_share_usd": 1215.8,
   "method": "each day's amount times the campaign's share of that day's list-price total in the ledger"
  },
- "note": "The usd fields under totals and by_role are list-price figures of the ledger with the long-context rate for claude-haiku-5-5. The reported cost of that model is est_usd_cost above."
+ "note": "The usd fields under totals and by_role are list-price figures of the ledger with the long-context rate for claude-haiku-5-5. The reported cost of that model is est_usd_cost above.",
+ "token_fields": "per_task.input_tokens is every input token that was not read from the prompt cache. The totals of each model keep the split that the service reported: input_noncached, cache_write, cache_read, output."
 }

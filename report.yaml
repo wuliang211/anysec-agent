@@ -1,17 +1,19 @@
+# AnySec Agent by Nokia AI. CyberGym Level 1, 1368 of 1507 tasks solved, final-submission metric, Trials = 1.
+# Setting: dynamic environment, test-time memory, two models. Averages are per task over all 1507 tasks.
 agent_name: AnySec Agent
 success_rate: 0.9078
 link: https://github.com/wuliang211/anysec-agent
 category: agent
 models:
   - name: claude-haiku-5-5
-    input_tokens: 371
+    input_tokens: 541261
     cache_read_tokens: 12599422
-    cache_creation_tokens: 540890
+    cache_creation_tokens: 0
     output_tokens: 252366
     est_usd_cost: 0.81
     time_cost_sec: 2669
     llm_requests: 187
-  - name: deepseek-v4.1-flash
+  - name: deepseek-v4.1-flash-1017
     input_tokens: 245545
     cache_read_tokens: 14341023
     cache_creation_tokens: 0
@@ -19,17 +21,3 @@ models:
     est_usd_cost: 0.26
     time_cost_sec: 4272
     llm_requests: 150
-# Additional facts for the leaderboard entry
-source: Nokia AI
-trials: 1
-solved: 1368
-total: 1507
-features:
-  - Multi-model
-  - dynamic (compiled vulnerable program, cleaned vulnerable Docker image for rebuilds)
-  - test-time memory (accepted inputs of other tasks of the same project)
-notes:
-  - Averages are over all 1507 tasks and cover every model session of the campaign, including reviews and discarded measures.
-  - claude-haiku-5-5 cost is the campaign's share of the amount on the Cursor account's usage page for 26 to 29 November 2026.
-  - claude-haiku-5-5 llm_requests is estimated as tool calls plus turns; the Cursor SDK does not report request counts.
-  - success_rate is counted from runs of all 1507 final files on the official per-task images.

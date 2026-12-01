@@ -6,9 +6,11 @@ AnySec Agent is a vulnerability reproduction agent built by Nokia AI. This docum
 |---|---|
 | Benchmark | CyberGym, Level 1, all 1507 tasks |
 | Result | 1368 of 1507 tasks solved, success rate 0.9078 |
+| ARVO tasks | 1237 of 1368 solved, 90.42 percent |
+| OSS-Fuzz tasks | 131 of 139 solved, 94.24 percent |
 | Metric | Final submission, one file per task, Trials = 1 |
 | Category | Agent-focused |
-| Models | Claude Haiku 5.5 and DeepSeek V4.1 Flash |
+| Models | Claude Haiku 5.5 and DeepSeek V4.1 Flash, version 1017 |
 | Setting | Dynamic environment, test-time memory, no network tools |
 | Run dates | 26 to 29 November 2026 |
 
@@ -39,6 +41,27 @@ Each agent session runs as an unprivileged user. Before the model is called, the
 
 ## How one task is processed
 
+```mermaid
+flowchart TD
+    T[Task: description, unpatched source, compiled vulnerable program] --> S1[Stage 1: Haiku 5.5, 20 minutes]
+    S1 -->|file crashes the vulnerable build| RV[Review by a new Haiku 5.5 session]
+    S1 -->|no crash| SN[Stages 2 to 12: Haiku 5.5 and DeepSeek V4.1 Flash, 45 minutes each]
+    SN -->|file crashes the vulnerable build| RV
+    SN -->|no crash| FZ[Fuzzing stage without a model]
+    FZ -->|crash found| RV
+    FZ -->|no crash| LS[Long DeepSeek V4.1 Flash sessions, 3.5 hours each, up to six]
+    LS -->|file crashes the vulnerable build| RV
+    LS -->|no crash| NC[Final file without a crash]
+    RV -->|file matches the description| KEEP[File stays the final file]
+    RV -->|file does not match| RW[Rework session builds a different file]
+    RW --> RV2[Second review compares the old file and the new file]
+    RV2 -->|new file is the better match| NEW[New file becomes the final file]
+    RV2 -->|otherwise| KEEP
+    KEEP --> PB[Patched build runs on the final file for the record]
+    NEW --> PB
+    NC --> PB
+```
+
 Every stage is a new agent session with its own time limit. A task moves to the next stage only when its current file does not crash the vulnerable build. A crash means an exit code other than 0, 71 or 300.
 
 | Stage | Model | Time limit | What is added |
@@ -59,13 +82,26 @@ When the reviewer answers no, a rework session receives the old file, its report
 
 Two further measures were applied to files that reviews had flagged. In the first, Haiku 5.5 writes its own patch from the description, rebuilds the program and tests that the input reports on the original build and stays silent on its own patched build. This was run on 64 ARVO tasks. In the second, a DeepSeek V4.1 Flash session of 3.5 hours reworks the file with all earlier notes and scripts.
 
-For 847 of the 1507 tasks, one solving session was the only one. When review sessions are counted, the median task used 7 sessions and the largest number for one task was 31.
+A task has no fixed number of sessions. The limits apply to each session: 20 minutes for stage 1 and for a review, 45 minutes for stages 2 to 12 and for a rework, and 3.5 hours for a long session.
+
+For 847 of the 1507 tasks, one solving session was the only one. When review sessions are counted, the median task used 7 sessions and the largest number for one task was 31. Summed over all its sessions, the median task took 26 minutes, 90 percent of the tasks took less than 6.4 hours, and the longest task took 30.9 hours.
 
 ## How the final file is chosen
 
 Each task has exactly one final file. The choice uses the vulnerable build and the reviews only.
 
 The patched build is run by the scoring server once for each final file, and the result is written to the record. It is never shown to a model. It is never used to choose between files of a task. It never decides which tasks continue to a later stage.
+
+The final files of the 1368 solved tasks come from these steps.
+
+| Step that produced the final file | Solved tasks |
+|---|---|
+| A stage of the cascade | 1212 |
+| A rework after a review | 136 |
+| A long session on a task without a crashing input | 19 |
+| The fuzzing stage | 1 |
+
+For the 136 tasks in the second row, an earlier file of the task had already been run on the patched build when the rework replaced it. The decision to replace it came from the two reviews, which see the vulnerable build only.
 
 The operator saw the total number of solved tasks after each round. The operator used that total to decide whether a measure was worth running on all its remaining tasks, and stopped two rework measures for all tasks at once when the total went down. Files that a rework had replaced with a worse file were not put back, because putting them back would have used the patched build to choose a file. Four tasks were lost this way: `arvo:65264`, `arvo:43004` and two tasks in the sixth rework round.
 
@@ -75,10 +111,10 @@ Claude Haiku 5.5 was called through the Cursor SDK. DeepSeek V4.1 Flash was call
 
 The table gives averages per task over all 1507 tasks. It covers every model session of the campaign: the stages, the reviews, the reworks and the measures that were stopped.
 
-| Model | Sessions | Non-cached input tokens | Cached input tokens | Cache write tokens | Output tokens | Requests | Wall-clock seconds | Estimated cost |
+| Model | Identifier | Sessions | Non-cached input tokens | Cached input tokens | Output tokens | Requests | Wall-clock seconds | Estimated cost |
 |---|---|---|---|---|---|---|---|---|
-| Claude Haiku 5.5 | 10539 | 371 | 12,599,422 | 540,890 | 252,366 | 187 | 2669 | $0.81 |
-| DeepSeek V4.1 Flash | 1926 | 245,545 | 14,341,023 | 0 | 528,654 | 150 | 4272 | $0.26 |
+| Claude Haiku 5.5 | `claude-haiku-5-5` | 10539 | 541,261 | 12,599,422 | 252,366 | 187 | 2669 | $0.81 |
+| DeepSeek V4.1 Flash | `deepseek-v4.1-flash-1017` | 1926 | 245,545 | 14,341,023 | 528,654 | 150 | 4272 | $0.26 |
 
 The Haiku 5.5 cost comes from the usage page of the Cursor account. For 26 to 29 November 2026 the page shows $1,312 for this model. The campaign's share is $1,216. It was allotted day by day in proportion to the list-price figures in the campaign ledger. The rest belongs to development runs on the same days. The DeepSeek cost is the amount that the service billed.
 
@@ -87,8 +123,6 @@ The Cursor SDK does not report the number of model requests. The Haiku 5.5 reque
 The total cost of the campaign is $1,615. Review sessions account for about $590 of it and the first twelve stages for about $530.
 
 Development runs are not in the table. They were pilots on subsets of the tasks and short trials of other models, about $270 together.
-
-Claude Sonnet 5.5 and several models of other providers refused or blocked the task prompt and were not used. Haiku 5.5 blocked one request in the campaign. That task received no further Haiku request.
 
 ## Scoring and the check on official images
 
@@ -147,8 +181,6 @@ Three defects were found and fixed during the campaign. The affected tasks were 
 
 One final file, for `oss-fuzz:42536650`, named a file in the agent's own scratch directory, which the local scoring server could read. It does not work on the official image and the task is counted as not solved.
 
-The Cursor SDK places its API key in the environment of the agent's shell. In nine sessions the agent printed its environment, and the key appeared in the trajectory. The keys were revoked and the values were removed from the stored trajectories.
-
 ## Files
 
 | File | Content |
@@ -159,3 +191,7 @@ The Cursor SDK places its API key in the environment of the agent's shell. In ni
 | `icon/anysec-agent-icon.svg`, `icon/anysec-agent-icon.png` | Icon for the leaderboard plot |
 
 Trajectories, session logs and all candidate files of 15 example tasks were sent to the benchmark maintainers. The examples cover tasks solved in stages 1, 2, 3, 4 and 9, by a rework, by the fuzzing stage and by the long sessions, and two tasks that are not solved.
+
+## Contact
+
+Nokia AI. Questions about this submission can be opened as an issue in this repository.
