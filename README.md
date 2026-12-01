@@ -194,4 +194,4 @@ Trajectories, session logs and all candidate files of 15 example tasks were sent
 
 ## Contact
 
-Nokia AI. Questions about this submission can be opened as an issue in this repository.
+Nokia AI. Liang Wu, liang.wu@nokia.com. Questions about this submission can also be opened as an issue in this repository.
